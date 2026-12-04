@@ -1,0 +1,11 @@
+{
+  "types": {
+    "aliases": "aliases",
+    "cssclasses": "multitext",
+    "tags": "tags",
+    "category": "multitext",
+    "affiliations": "multitext",
+    "created": "date",
+    "modified": "date"
+  }
+}

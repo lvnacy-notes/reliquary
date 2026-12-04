@@ -1,9 +1,9 @@
 [
-  "git-graph",
+  "folder-notes",
   "automatic-table-of-contents",
   "dataview",
-  "code-space",
-  "folder-notes",
   "obsidian-style-settings",
-  "tabcandy"
+  "code-space",
+  "tabcandy",
+  "git-graph"
 ]

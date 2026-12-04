@@ -8,10 +8,7 @@ import type { Runtime, RuntimeHost } from './types';
 export async function startRuntime(host: RuntimeHost): Promise<Runtime> {
 	const settings = normalizeSettings(await host.loadData());
 
-	return {
-		settings,
-		stop: async (): Promise<void> => {
-			await host.saveData(settings);
-		},
-	};
+	return { settings, stop: async (): Promise<void> => {
+		await host.saveData(settings);
+	}};
 }

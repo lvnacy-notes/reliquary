@@ -3,7 +3,7 @@ import { startRuntime } from './src/runtime';
 import type { Runtime } from './src/types';
 
 /** The plugin entry point. It starts the runtime on load and stops it on unload. */
-export default class MyPlugin extends Plugin {
+export default class Reliquary extends Plugin {
 	/** The running plugin, or `null` when not loaded. */
 	private runtime: Runtime | null = null;
 
