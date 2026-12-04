@@ -1,5 +1,5 @@
 {
-	"name": "my-obsidian-plugin",
+	"name": "reliquary",
 	"version": "0.1.0",
 	"description": "A plugin for Obsidian.",
 	"main": "dist/main.js",
