@@ -200,6 +200,7 @@
   },
   "active": "8f35308890fa122f",
   "lastOpenFiles": [
+    "node_modules",
     "docs/SPEC.md",
     "esbuild.config.js",
     "reliquary-plugin.code-workspace"

@@ -115,7 +115,6 @@ export default defineConfig([
 
 			'@stylistic/indent': ['error', 'tab'],
 			'@stylistic/no-mixed-spaces-and-tabs': 'error',
-			'@stylistic/object-curly-spacing': ['error', 'always'],
 			'@stylistic/quotes': [
 				'error',
 				'single',

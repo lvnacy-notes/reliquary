@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import {
+	describe,
+	expect,
+	it
+} from 'vitest';
 import { DEFAULT_SETTINGS, normalizeSettings } from './normalizeSettings';
 
 describe('normalizeSettings', () => {
@@ -17,10 +21,7 @@ describe('normalizeSettings', () => {
 	it('fills in fields missing from older persisted data', () => {
 		const result = normalizeSettings({ enabled: false });
 
-		expect(result).toEqual({
-			...DEFAULT_SETTINGS,
-			enabled: false,
-		});
+		expect(result).toEqual({ ...DEFAULT_SETTINGS, enabled: false });
 	});
 
 	it('replaces fields of the wrong type with their defaults', () => {
