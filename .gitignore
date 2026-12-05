@@ -18,4 +18,5 @@ data.json
 .vscode/
 
 # test build
-# .obsidian/plugins/{ plugin-id }
+.obsidian/plugins/reliquary
+dist-check/
