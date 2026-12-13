@@ -1,0 +1,28 @@
+import { Device, all, hashOf, shownOf, init, raw } from './reliquary-pull-prototype.mjs';
+await init();
+const R={table:'docs',key:'id',newestBy:'changed',children:[{table:'parts',foreignKey:'doc_id'}]};
+const S=`CREATE TABLE docs(id TEXT PRIMARY KEY, body, changed INTEGER); CREATE TABLE parts(doc_id TEXT, seq INTEGER, text TEXT, PRIMARY KEY(doc_id,seq));`;
+const mk=(id,m=[],s=S)=>new Device(R,s,id,undefined,m);
+const put=(d,body,t,k='k')=>d.transaction([['INSERT INTO docs VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET body=excluded.body, changed=excluded.changed',[k,body,t]]]);
+const rows=d=>JSON.stringify(all(d.db,'SELECT id, body, typeof(body) t, changed FROM docs ORDER BY id'));
+const run=(n,f)=>{try{console.log(n,'=>',f())}catch(e){console.log(n,'=> THROWS',e.message??e)}};
+const two=()=>{const a=mk('a'),b=mk('b');put(a,'x',1);b.pull(a.export());return[a,b]};
+run('1 blob pull, no conflict',()=>{const a=mk('a'),b=mk('b');put(a,new Uint8Array([1,2,3]),1);b.pull(a.export());return rows(b)});
+run('2 blob in the non-shown version, then resolve to it',()=>{const[a,b]=two();put(a,new Uint8Array([1,2,3]),2);put(b,'newer',3);a.pull(b.export());const h=a.entries('k').find(e=>e.rows).hash;a.resolve('k',h);return rows(a)});
+run('3 integer above 2^53',()=>{const a=mk('a'),b=mk('b');a.transaction([["INSERT INTO docs VALUES('k',9007199254740993,1)"]]);b.pull(a.export());return all(b.db,'SELECT CAST(body AS TEXT) v FROM docs')[0].v});
+for(const[n,bytes]of[['garbage',new Uint8Array(4096).fill(7)],['empty',new Uint8Array(0)]])
+ run('4 bad file '+n,()=>{const[a]=two(),before=rows(a);let m='accepted';try{a.pull(bytes)}catch(e){m=e.message}return `${m} | unchanged=${rows(a)===before}`});
+run('4 bad file truncated',()=>{const a=mk('a'),b=mk('b');for(let i=0;i<400;i++)put(a,'y'.repeat(200),i,'k'+i);const f=a.export();let m='accepted';try{b.pull(f.slice(0,f.length>>1))}catch(e){m=e.message}return `${m} | rows=${all(b.db,'SELECT count(*) n FROM docs')[0].n}`});
+run('5 failing statement rolls back',()=>{const a=mk('a');try{a.transaction([["INSERT INTO docs VALUES('k','x',1)"],['INSERT INTO nope VALUES(1)']])}catch(e){}return `${rows(a)} versions=${a.entries('k').length}`});
+run('6 two devices resolve differently',()=>{const[a,b]=two();put(a,'A',2);put(b,'B',3);a.pull(b.export());b.pull(a.export());const pick=(d,t)=>d.entries('k').find(e=>(e.rows?JSON.parse(e.rows).parent.body:all(d.db,'SELECT body FROM docs')[0].body)===t).hash;const ha=pick(a,'A'),hb=pick(b,'B');a.resolve('k',ha);b.resolve('k',hb);a.pull(b.export());return a.conflicts('k').length+' versions in conflict'});
+const rebuild={version:1,statements:['CREATE TABLE d2(id TEXT PRIMARY KEY, body, changed INTEGER)','INSERT INTO d2 SELECT * FROM docs','DROP TABLE docs','ALTER TABLE d2 RENAME TO docs']};
+run('7 table-rebuild migration, then edit and sync',()=>{const[a,b]=two();for(const d of[a,b]){d.migrations=[rebuild];d.migrate()}put(a,'edited after rebuild',5);const n=b.pull(a.export());return `triggers on docs=${all(a.db,"SELECT count(*) n FROM sqlite_master WHERE type='trigger' AND tbl_name='docs'")[0].n}, records pulled=${n}, b=${rows(b)}`});
+const ms={version:1,statements:['UPDATE docs SET changed = changed * 1000']};
+run('8 migration changes newestBy',()=>{const[a]=two();a.migrations=[ms];a.migrate();return `column=${all(a.db,'SELECT changed FROM docs')[0].changed} version.newest=${a.entries('k')[0].newest}`});
+run('9 migration deletes a row',()=>{const[a]=two();a.migrations=[{version:1,statements:['DELETE FROM docs']}];a.migrate();const b=mk('b',a.migrations);let m;try{m=b.pull(a.export())}catch(e){m='THROWS '+e.message}return `labels left=${a.entries('k').length}; fresh device pull: ${m}`});
+run('10 newestBy NULL vs 0',()=>{const x={hash:'aa',newest:null},y={hash:'bb',newest:0};return `order1=${shownOf([x,y])} order2=${shownOf([y,x])}`});
+const U=S.replace('body,','body UNIQUE,');
+run('11 same UNIQUE value made on two devices',()=>{const a=mk('a',[],U),b=mk('b',[],U);put(a,'same',1,'k1');put(b,'same',2,'k2');put(b,'unrelated',3,'k3');let m;try{m=a.pull(b.export())}catch(e){m=e.message}return `${m} | a=${rows(a)}`});
+run('12 INSERT OR REPLACE displaces another record',()=>{const a=mk('a',[],U),b=mk('b',[],U);put(a,'same',1,'k1');b.pull(a.export());a.transaction([["INSERT OR REPLACE INTO docs VALUES('k2','same',2)"]]);let m;try{m=b.pull(a.export())}catch(e){m=e.message}return `a labels for k1=${a.entries('k1').map(e=>e.hash.slice(0,6))} | b pull: ${m}`});
+run('13 outside tool edits a device file, others pull',()=>{const[a,b]=two();const db=new (raw().Database)(a.export());db.run("UPDATE docs SET body='outside'");let m;try{m=mk('c').pull(db.export())}catch(e){m=e.message}return m});
+run('14 older file holding a conflict is pulled after migration',()=>{const[a,b]=two();put(a,'A',2);put(b,'B',3);a.pull(b.export());const c=mk('c',[{version:1,statements:['ALTER TABLE docs ADD COLUMN e DEFAULT 1']}]);return `${c.pull(a.export())} pulled, conflict=${c.conflicts('k').length}`});

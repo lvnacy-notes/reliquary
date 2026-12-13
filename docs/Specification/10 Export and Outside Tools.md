@@ -20,7 +20,8 @@ context:
   - "[[13 Documentation]]"
   - "[[14 Spike and Prototype Findings]]"
   - "[[15 Feature Map]]"
-  - "[[Appendix - Open Items]]"
+  - "[[Appendix - 01 Open Items]]"
+  - "[[Appendix - 03 Glossary]]"
 tags:
   - reliquary-spec
 ---

@@ -20,11 +20,14 @@ context:
   - "[[13 Documentation]]"
   - "[[14 Spike and Prototype Findings]]"
   - "[[15 Feature Map]]"
-  - "[[Appendix - Open Items]]"
+  - "[[Appendix - 01 Open Items]]"
+  - "[[Appendix - 03 Glossary]]"
 tags:
   - reliquary-spec
 ---
 
+> “Ultimately, arguing that you don't care about the right to privacy because you have nothing to hide is no different than saying you don't care about free speech because you have nothing to say.”
+> ―Edward Snowden
 
 - Parent keys are unique across devices, for example random ids. Autoincrement keys would make two records look like one. A composite key is unique as a whole.
 - Key columns hold text or integers.

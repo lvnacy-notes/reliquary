@@ -33,5 +33,14 @@
       ],
       "key": "R"
     }
+  ],
+  "editor:toggle-line-numbers": [
+    {
+      "modifiers": [
+        "Alt",
+        "Mod"
+      ],
+      "key": "L"
+    }
   ]
 }

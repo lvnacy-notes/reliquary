@@ -20,10 +20,18 @@ context:
   - "[[13 Documentation]]"
   - "[[14 Spike and Prototype Findings]]"
   - "[[15 Feature Map]]"
-  - "[[Appendix - Open Items]]"
+  - "[[Appendix - 01 Open Items]]"
+  - "[[Appendix - 03 Glossary]]"
 tags:
   - reliquary-spec
 ---
+> Strong cryptography is great at protecting information from prying eyes, but using cryptography is a matter of risk management rather than finding panaceas.
+> —Michael Goldstein, _Meditations on Cypherpunk Nightmares_, 2014
+
+## Contents
+
+```toc
+```
 
 ## Files
 
@@ -59,6 +67,7 @@ The consumer raises notices. Reliquary gives the consumer what it needs to run i
 
 - A failed call rejects with the cause. This covers `open`, `query`, `transaction`, `flush`, `resolve`, `compact` and `export`.
 - `sources()` reports the state of every other device file: pulled, or left out and why.
+- A registry entry that names a different consumer than the files' `reliquary_meta` is corrected from the files, which are the authority. See [[03 Databases and Ownership#Placement and registry|03 Placement and Registry]]. The details go to the console, and Reliquary raises a Notice. Not prototyped.
 - Problems that happen with no call waiting, such as a scheduled write that fails or a file left out of a pull, are sent as events to the listeners of the handle (`onEvent`, [[reliquary-06-api|section 6]]): `write-failed`, `source-skipped` and `file-set-aside`.
 - Reliquary raises one notice itself: when a plugin tries to open a database that another plugin owns ([[reliquary-05-databases-and-ownership#5.4 Threat model|5.4]]). The plugin making the attempt is the one that cannot be trusted to report it.
 

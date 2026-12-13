@@ -20,7 +20,8 @@ context:
   - "[[12 Tests]]"
   - "[[13 Documentation]]"
   - "[[15 Feature Map]]"
-  - "[[Appendix - Open Items]]"
+  - "[[Appendix - 01 Open Items]]"
+  - "[[Appendix - 03 Glossary]]"
 tags:
   - reliquary-spec
 ---
@@ -64,9 +65,9 @@ tags:
 - 4,380 records is one 35,040-row file. Re-hashing every record after a migration would take about that long in the container, and about 40 ms on the iPhone ([[reliquary-16-spike-and-prototype-findings#16.4 Hash device test|16.4]]).
 - Web Crypto was not chosen: it is asynchronous, and its availability on Android is unconfirmed.
 
-**Known failure, since fixed.** The first version of the prototype failed after a migration that gave a new column a non-empty default, because the stored hash label no longer matched the hash of the migrated rows. The hashes were not held in memory. They were stored, and went stale. The fix is in [[reliquary-10-storage-and-durability#10.5 Migrations|10.5]], tested in [[reliquary-16-spike-and-prototype-findings#16.5 Migration prototype|16.5]].
+**Known failure, since fixed.** The first version of the prototype failed after a migration that gave a new column a non-empty default, because the stored content hash no longer matched the hash of the migrated rows. The hashes were not held in memory. They were stored, and went stale. The fix is in [[reliquary-10-storage-and-durability#10.5 Migrations|10.5]], tested in [[reliquary-16-spike-and-prototype-findings#16.5 Migration prototype|16.5]].
 
-**Not prototyped.** Detecting file changes, devices on different schema versions, starting a new database from another file and emptying device-only tables, a device with no file and export checks. The prototype hashed with SHA-256 through Node's `crypto`. The plugin uses `@noble/hashes` instead ([[reliquary-09-versions-and-conflicts#9.2 Tracking|9.2]]). The pull prototype now uses `@noble/hashes` and Web Crypto's `getRandomValues` in place of Node's `crypto`. All its tests pass as before, and its timings are unchanged within run-to-run variation: one tracked write took 0.85 to 1.28 ms at 35,040 child rows and 1.3 to 2.7 ms at 175,200. Digests matched Node's for 2,000 random records.
+**Not prototyped.** Detecting file changes, devices on different schema versions, starting a new database from another file and emptying device-local tables, a device with no file and export checks. The prototype hashed with SHA-256 through Node's `crypto`. The plugin uses `@noble/hashes` instead ([[reliquary-09-versions-and-conflicts#9.2 Tracking|9.2]]). The pull prototype now uses `@noble/hashes` and Web Crypto's `getRandomValues` in place of Node's `crypto`. All its tests pass as before, and its timings are unchanged within run-to-run variation: one tracked write took 0.85 to 1.28 ms at 35,040 child rows and 1.3 to 2.7 ms at 175,200. Digests matched Node's for 2,000 random records. Kept copies, retention, restore and the rule that a pull does not take in an expired kept copy were not prototyped, because the prototype has no `reliquary_resolved`. How a blob in a column that is not a key is hashed was not tested. The growth of version vectors over many opens was not measured.
 
 ## Device id spike
 
@@ -109,12 +110,12 @@ tags:
 
 2 December, same prototype and environment as [[reliquary-16-spike-and-prototype-findings#16.1 Pull prototype|16.1]]. Code: `reliquary-pull-prototype.mjs` and `reliquary-migrate-test.mjs`. One parent table with one child table.
 
-**Cause.** The prototype assumed that hashing the data tables always gives the stored label of the shown version. A migration that changes content breaks that. The labels are stored in `reliquary_versions`, so holding them in memory would not help. The fix is the label re-derivation in [[reliquary-10-storage-and-durability#10.5 Migrations|10.5]].
+**Cause.** The prototype assumed that hashing the data tables always gives the stored content hash of the shown version. A migration that changes content breaks that. The content hashes are stored in `reliquary_versions`, so holding them in memory would not help. The fix is the re-derivation of content hashes in [[reliquary-10-storage-and-durability#10.5 Migrations|10.5]].
 
 **Behavior**
 
 - Nine scripted cases pass: both devices migrate then pull, a write sent again, a newer file skipped then taken, an older file migrated in memory, a value-changing migration with an unresolved conflict and then `resolve` to the stored version, independent migrations that converge, a failed migration, and a deleted record.
-- The differential test ran 200 random histories on 3 devices and 2 records. Each ran twice, once with no migration and once with a migration added to every device at a step between 20 and 44 (a column with a default). At every step, every device and record reported the same conflicts and number of versions in both runs, and the shown label matched the hash of the data rows. That was 72,000 checks, 22,855 of them on conflicting records. Every run ended with identical data on all devices. All earlier prototype tests still pass.
+- The differential test ran 200 random histories on 3 devices and 2 records. Each ran twice, once with no migration and once with a migration added to every device at a step between 20 and 44 (a column with a default). At every step, every device and record reported the same conflicts and number of versions in both runs, and the shown content hash matched the hash of the data rows. That was 72,000 checks, 22,855 of them on conflicting records. Every run ended with identical data on all devices. All earlier prototype tests still pass.
 - The first version of the stored-row step failed on a record with two stored versions. The random test found it, and it is fixed.
 
 **Timing** (a parent table with a child table, 8 child rows per parent row, 4 runs, disk reads and writes excluded, code only partly optimized)

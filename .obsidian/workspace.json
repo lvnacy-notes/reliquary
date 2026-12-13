@@ -4,30 +4,37 @@
     "type": "split",
     "children": [
       {
-        "id": "abc9a13924bc0742",
+        "id": "885dcce1e3009234",
         "type": "tabs",
         "children": [
           {
-            "id": "8f35308890fa122f",
+            "id": "178eb90cf9e400cd",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "docs/Specification/Appendix - 01 Open Items.md",
+                "mode": "source",
+                "source": false
+              },
+              "pinned": true,
+              "icon": "lucide-file",
+              "title": "Appendix - 01 Open Items"
+            }
+          },
+          {
+            "id": "d718725026d6cf2d",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "docs/SPEC.md",
+                "file": "docs/Specification/04 API.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "SPEC"
-            }
-          },
-          {
-            "id": "076e4feb47612c9a",
-            "type": "leaf",
-            "state": {
-              "type": "tabcandy-react-view",
-              "state": {},
-              "title": "New tab"
+              "title": "04 API"
             }
           }
         ],
@@ -80,8 +87,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300,
-    "collapsed": true
+    "width": 300
   },
   "right": {
     "id": "bea55ab07820a4a7",
@@ -97,7 +103,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "esbuild.config.js",
+                "file": "docs/Specification/Appendix - 01 Open Items.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -116,7 +122,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "esbuild.config.js",
+                "file": "docs/Specification/Appendix - 01 Open Items.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -159,7 +165,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "esbuild.config.js",
+                "file": "docs/Specification/Appendix - 01 Open Items.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -180,7 +186,8 @@
               "title": "Footnotes"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "horizontal",
@@ -198,11 +205,40 @@
       "git-graph:Open Git graph": false
     }
   },
-  "active": "8f35308890fa122f",
+  "active": "178eb90cf9e400cd",
   "lastOpenFiles": [
-    "node_modules",
-    "docs/SPEC.md",
-    "esbuild.config.js",
-    "reliquary-plugin.code-workspace"
+    "docs/Specification/04 API.md",
+    "docs/Specification/03 Databases and Ownership.md",
+    "docs/Specification/Appendix - 03 Glossary.md",
+    "docs/Specification/Appendix - 01 Open Items.md",
+    "docs/Specification/02 Lifecycle and Readiness.md",
+    "docs/Specification/01 Scope and Principles.md",
+    "docs/Specification/00 Index.md",
+    "docs/Specification/Spec Handoff.md",
+    "docs/Specification/_temp.md",
+    "docs/Specification/prototype/reliquary-probe.mjs",
+    "docs/Specification/Appendix - 02 Prototype Test Analysis.md",
+    "docs/Specification/15 Feature Map.md",
+    "docs/Specification/14 Spike and Prototype Findings.md",
+    "docs/Specification/13 Documentation.md",
+    "docs/Specification/12 Tests.md",
+    "docs/Specification/11 Structure and Source Map.md",
+    "docs/Specification/10 Export and Outside Tools.md",
+    "docs/Specification/09 Consumer Guidelines.md",
+    "docs/Specification/08 Storage and Durability.md",
+    "docs/Specification/07 Versions and Conflicts.md",
+    "docs/Specification/06 Device Copies and Pulling.md",
+    "docs/Specification/05 Reading and Writing.md",
+    "docs/Specification/prototype/temp.js",
+    "docs/Specification/prototype/reliquary-merge-prototype.js",
+    "docs/Specification/prototype/reliquary-conflict-prototype.js",
+    "docs/Specification/prototype/reliquary-migrate-test.mjs",
+    "docs/Specification/prototype/reliquary-pull-test.mjs",
+    "docs/Specification/prototype/reliquary-multi-test.mjs",
+    "docs/Specification/prototype/reliquary-pull-prototype.mjs",
+    "docs/Specification/prototype",
+    "docs/Specification/reliquary-pull-prototype.mjs",
+    "docs/Specification/Appendix - Open Items.md",
+    "docs/SPEC.md"
   ]
 }

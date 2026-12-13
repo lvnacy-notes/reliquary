@@ -20,16 +20,18 @@ context:
   - "[[13 Documentation]]"
   - "[[14 Spike and Prototype Findings]]"
   - "[[15 Feature Map]]"
-  - "[[Appendix - Open Items]]"
+  - "[[Appendix - 01 Open Items]]"
+  - "[[Appendix - 02 Prototype Test Analysis]]"
+  - "[[Appendix - 03 Glossary]]"
 tags:
   - reliquary-spec
 ---
+Reliquary is an Obsidian plugin that runs SQLite databases on behalf of other plugins. It owns the engine, the files, durable saving, ownership, and combining the copies that different devices write. Each consumer plugin owns its schema and its data rules.
 
 ## Guiding philosophy
 
-> [!note] Privacy is Not Secrecy
 > Privacy is not secrecy. A private matter is something one doesn’t want the whole world to know, but a secret matter is something one doesn’t want anybody to know. Privacy is the power to selectively reveal oneself to the world.
-―Eric Hughes, [_The Cypherpunk Manifesto_](https://www.cypherpunklibrary.com/book/a-cypherpunks-manifesto), 1993
+> ―Eric Hughes, [_The Cypherpunk Manifesto_](https://www.cypherpunklibrary.com/book/a-cypherpunks-manifesto), 1993
 
 **Data belongs to the user, not the system. A user should have ease of access to and control over their data** 
 
@@ -37,9 +39,11 @@ tags:
 
 **Data belongs to the user, not the system. A user should know what is being done with their data.** 
 
-**Data belongs to the user, not the system. A transaction should have knowledge only of that which is directly necessary for that transaction to succeed.** 
+**Data belongs to the user, not the system. A transaction Reliquary runs should have knowledge only of that which is directly necessary for that transaction to succeed.** 
 
 **Data belongs to the user, not the system.** This is the core guiding philosophy of privacy for Reliquary. System design, transaction handling, and data management must all adhere to this simple statement.
+
+Reliquary governs its own operations. What a consumer does with its data, and what a plugin or tool reads or changes through the API or the files, is outside Reliquary's control. The documentation states what is possible, so the user can decide what to install.
 
 ## Documents
 
@@ -62,11 +66,4 @@ This specification is split by subject matter and referenced and interconnected 
 | [[13 Documentation]] | What the README and plugin docs state |
 | [[14 Spike and Prototype Findings]] | What the spikes and prototypes showed |
 | [[15 Feature Map]] | Feature sets, milestones, release estimates, and calendar, including encryption which may or may not ship |
-| [[Appendix - Open Items]] | What the first release still has to settle |
-
-## Related documents
-
-- [[reliquary-engine-and-build-stubs]]: the engine loader and build stubs, written and tested, with how to apply them to the template.
-- [[reliquary-handoff-m1]]: the handoff for milestone M1. Later milestones get their own handoffs.
-- [[reliquary-later-open-items]]: open items for feature sets after the first release.
-- [[reliquary-archivist-open-items]]: open items for the Archivist companion plugin.
+| [[Appendix - 01 Open Items]] | What the first release still has to settle |

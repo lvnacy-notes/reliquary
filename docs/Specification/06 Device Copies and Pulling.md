@@ -3,7 +3,7 @@ class: archive
 category: specification
 affiliations:
 created: 2026-12-04
-modified:
+modified: 2026-12-05
 context:
   - "[[00 Index]]"
   - "[[01 Scope and Principles]]"
@@ -20,10 +20,14 @@ context:
   - "[[13 Documentation]]"
   - "[[14 Spike and Prototype Findings]]"
   - "[[15 Feature Map]]"
-  - "[[Appendix - Open Items]]"
+  - "[[Appendix - 01 Open Items]]"
+  - "[[Appendix - 03 Glossary]]"
 tags:
   - reliquary-spec
 ---
+
+> It used to be on the Internet no one knew you were a dog. Now not only does everyone know that you are a dog, they know what kind of a dog you are, who you run with, where you hide your bones, the accidental piddle behind the couch, the fight you got into with the boxer, and your thoughts on the hot poodle down the street.
+> ― Nancy E. Willard
 
 ## Contents
 
@@ -41,9 +45,10 @@ tags:
 ## When Reliquary pulls
 
 - When the database opens.
-- Before `query`, `conflicts()` or `export()`, when another device file's size or modification time has changed since it was last read.
-- Never before a `transaction`, so data does not change just ahead of a write.
-- Never once Obsidian starts quitting, so the final write does not wait.
+- Before `query`, `conflicts()`, or `export()`, when another device file's size or modification time has changed since it was last read.
+- A transaction does not trigger a pull. A pull already in the queue still runs ahead of it.
+- While any handle is open on a database, Reliquary checks the other device files' size and modification time about every 30 seconds, and once when the app returns to the foreground. If one changed, it pulls. The check and the pull run through the database's queue and do not run once Obsidian starts quitting. The interval is fixed.
+- A database is pulled once per device, not once per handle, because same-device readers share the consumer's in-memory copy.
 
 ## How a pull works
 
@@ -52,18 +57,20 @@ tags:
 3. For each record that differs, keep every version that no other version was made from.
 4. Apply each file in one transaction. A file that fails is rolled back and reported by `sources()`.
 5. Save only if something changed, so devices do not keep rewriting files at each other.
+6. A pull that changes data notifies readers with `cause: "pull"`.
 
-- A pull reads only documented `sql.js` calls: `new Database(bytes)`, `prepare`, `step`, `get`, `getColumnNames`, `run`, `export`, `free` and `close`.
-- An older schema is migrated in the in-memory copy before reading. The file is never written.
-- A newer schema is skipped and reported by `sources()` until this device's plugins are updated. Reading it could drop new columns and pass that loss on.
-- A device with no file of its own builds its copy in memory and creates the file at its first write.
-- A new database starts as a copy of another device's file with device-only tables emptied, then pulls the rest. Starting from empty is slow at large sizes ([[reliquary-16-spike-and-prototype-findings#16.1 Pull prototype|16.1]]).
-- Pulls run through the database's queue ([[reliquary-10-storage-and-durability#10.2 Writing|10.2]]).
-- A read handle's pull never saves.
+- A pull reads only documented `sql.js` calls: `new Database(bytes)`, `prepare`, `step`, `get`, `getColumnNames`, `run`, `export`, `free`, and `close`.
+- A file with an older consumer schema is migrated in memory before reading. The file on disk is never written.
+- A file with a newer consumer schema is skipped and reported by `sources()` until this device's consumer is updated. Reading it could drop new columns and pass that loss on.
+- Reliquary's own tables have a schema version too, recorded in `reliquary_meta`. A Reliquary release that changes a `reliquary_` table raises it. A file with an older version is migrated in memory like any older schema. A file with a newer version is skipped and reported by `sources()` until this device's Reliquary is updated, because reading it could drop what the newer tables hold, such as version vectors and kept copies. Reliquary's version is checked first, so a file that is newer in both is reported as `newer-reliquary`.
+- A new database starts as a copy of another device's file with device-local tables emptied, then pulls the rest. Starting from empty is slow at large sizes. See [[14 Spike and Prototype Findings#Pull prototype|14 Pull Prototype]] for reference.
+- Pulls run through the database's queue. See [[08 Storage and Durability#Writing|08 Writing]].
+- A read handle's query can trigger a pull. When the consumer has the database open on this device, the pull updates the consumer's in-memory copy through the database's queue, and the database saves it, per step 5 above. The read handle writes no file.
+- When the consumer has not opened the database on this device, there is no copy to share. The read handle has its own copy, and its pull never saves.
 
 ## Retiring a device
 
-A device's file can be deleted once another device has pulled it and saved. Its records stay in the other copies.
+A device's file can be deleted once another device has pulled it and saved. Its records stay in the other copies. The management suite shows when each database was last updated on each device, so the user can see that another device has taken the retiring device's changes in.
 
 ## Cost
 

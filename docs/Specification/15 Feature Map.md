@@ -20,77 +20,104 @@ context:
   - "[[12 Tests]]"
   - "[[13 Documentation]]"
   - "[[14 Spike and Prototype Findings]]"
-  - "[[Appendix - Open Items]]"
+  - "[[Appendix - 01 Open Items]]"
+  - "[[Appendix - 03 Glossary]]"
 tags:
   - reliquary-spec
 ---
 
+This document and the principles in [[01 Scope and Principles]] stay in the final spec. Each feature set below gets its own spec, drafted when its development is being planned. The other documents of this specification (see [[00 Index]]) are the detail that moves into those specs.
 
-This document and the principles ([[reliquary-01-scope-and-principles#3. Principles|section 3]]) stay in the final spec. Each feature set below gets its own spec, drafted when its development is being planned. The other documents of this specification (see [[reliquary-00-index]]) are the detail that moves into those specs.
+## Roadmap
 
-## Feature sets
+Consumers get Reliquary at 1.0.0. The management suite and encryption are later releases and nothing waits for them.
 
-| Set | Name | Contents | Needs |
+| Release | Name | Feature sets | What exists after it | Effort (days) | Cumulative |
+| --- | --- | --- | --- | --- | --- |
+| 1.0.0 | Stable API | Core, Device copies, Release hardening | Plugins open databases that work across devices, with durable writes, versions and conflicts, read access for any plugin that is current and tells readers when data changed, including changes that arrive from other devices, export, and the Restore a kept copy command. The API is stable | 35 to 53 | 35 to 53 |
+| 1.1.0 | Management suite | Management suite | A settings tab, commands and database tools for the user, and a catalog of listed views | 12 to 20 | 47 to 73 |
+| 1.2.0 | Encryption | Encryption | Encrypted database files, if key management can be solved. It may not ship | not estimated | not estimated |
+
+Effort is in focused working days for one developer, with tests and documentation. The template already carries the linting, testing, coverage ratchet, CI and release workflow, so Core has no tooling work beyond the rename, the `sql.js` build stubs and the licence text. The ranges are my judgment. They rest on the spikes and prototypes for the parts they covered, and on reasoning for the rest.
+
+## 1.0.0 Stable API
+
+Three feature sets, built in order. Nothing is released before the third, because a release has to work across devices ([[01 Scope and Principles|principle 1]]).
+
+From 1.0.0 the signatures, return shapes and documented behavior of `api.v1` stay as they are for as long as the version is exposed. The API does not leave experimental status until the load-bearing behaviors in [[12 Tests]] are covered, so Release hardening is what makes it stable.
+
+**Milestones.** M1 and M2 are build stages inside 1.0.0. They are never shipped alone.
+
+| Milestone | Feature set | Needs | What exists after it |
 | --- | --- | --- | --- |
-| F1 | Core | Plugin shell from the template, engine and build stubs, device id, placement and registry, ownership, durable writes (queue, timeout, recovery, quit), readiness, query guard, this device's database file, plain migrations, events | none |
-| F2 | Device copies | Record rules over several tables with composite keys, versions and hashing, pulling, conflicts, `resolve` and its kept copies with retention, migrations over versions, schema skipping, file-change detection, export | F1 |
-| F3 | Release hardening | The remaining tests in [[reliquary-14-tests\|section 14]], platform checks, the documentation in [[reliquary-15-documentation\|section 15]] | F2 |
-| F5 | Management suite | Settings tab, commands, a view of the databases Reliquary holds, the Restore a kept copy command, running operations over them, an export command, conflict resolution, opening SQLite files in the vault that the user points it to, guidance for Reliquary databases | F3 |
-| F6 | Shared views and change notice | Views an owner shares, discovery by dashboards, a way for a consumer to learn that data changed, read handles sharing the owner's in-memory copy. Tab Candy dashboard blocks are a consumer | F3 |
-| F8 | 1.0 | The API leaves experimental status once two plugins have used it | F3, and two consuming plugins (F6 is one) |
-| F9 | Encryption (may not ship) | Whole-file encryption of database files, so outside tools work through the API or an export. Key management, a locked state, decrypted export. Ships only if key management has a design that cannot lose data ([[reliquary-19-5-encryption\|19.5]]). Unscheduled and not estimated | F3 |
+| M1 | Core | none | A loadable plugin that holds durable databases for an owner in this device's own file, with readiness, registry and read access that shares the owner's in-memory copy on the device |
+| M2 | Device copies | Core | Full copies per device, pulling, conflicts, resolve, migrations, several tables, composite keys, change notice, a timer that pulls other devices' changes, the Restore a kept copy command |
+| 1.0.0 | Release hardening | Device copies | Tested on devices, documented, API stable |
 
-## Release order and estimates
+**Core.** Plugin shell from the template, engine and build stubs, device id, placement and registry, ownership, durable writes (queue, timeout, recovery, quit), readiness, query guard, this device's database file, plain migrations, events, read handles on the same device sharing the owner's in-memory copy so readers see the freshest data, and a change event for local changes.
 
-Effort is in focused working days for one developer, with tests and documentation. The template already carries the linting, testing, coverage ratchet, CI and release workflow, so F1 has no tooling work beyond the rename, the `sql.js` build stubs and the licence text. The ranges are my judgment. They rest on the spikes and prototypes for the parts they covered, and on reasoning for the rest.
+**Device copies.** Record rules over several tables with composite keys, versions and hashing, pulling, conflicts, `resolve` and its kept copies with retention, migrations over versions, schema skipping, file-change detection, export, a change event after a pull, a timer that brings in other devices' changes, and the Restore a kept copy command. While a handle is open on a database, the timer checks the size and modification time of the other device files about every 30 seconds and once when the app returns to the foreground, and pulls when one changed. Obsidian's documented API has no event for changes inside `.reliquary/`, so the check is a poll. The interval is fixed in 1.0.0. The management suite can offer it as an option.
 
-| Release | Set | Effort (days) | Cumulative | What exists after it |
-| --- | --- | --- | --- | --- |
-| M1 | F1 Core | 11 to 17 | 11 to 17 | Build milestone, not released. A loadable plugin that holds durable databases for an owner in this device's own file, with readiness, registry and read access |
-| M2 | F2 Device copies | 13 to 19 | 24 to 36 | Build milestone, not released. Full copies per device, pulling, conflicts, resolve, migrations, several tables, composite keys |
-| 0.1 | F3 Release hardening | 5 to 8 | 29 to 44 | **First release.** Experimental API, documented, tested |
-| 0.2 | F5 Management suite | 14 to 23 | 43 to 67 | A settings tab, commands, database tools and Restore a kept copy |
-| 0.3 | F6 Shared views and change notice | 6 to 10 | 49 to 77 | Dashboards can find and read shared views and refresh |
-| 1.0 | F8 | 3 to 5 | 52 to 82 | Stable API |
+**Restore a kept copy.** The first command Reliquary raises, and the only one in 1.0.0. The user picks a database, a record, and one of its kept copies, and the kept rows become a new version. There is no settings tab and no other command until the management suite.
 
-Nothing is released before F3, because a release has to work across devices ([[reliquary-01-scope-and-principles#3. Principles|principle 1]]). F5 and F6 do not depend on each other and can be reordered. The 1.0 release needs two consuming plugins, so putting F6 first reaches 1.0 after 38 to 59 days in total.
+**Release hardening.** The remaining tests in [[12 Tests]], platform checks, the documentation in [[13 Documentation]].
 
 **Where the larger sets break down**
 
-| F1 | Days | F2 | Days |
+| Core | Days | Device copies | Days |
 | --- | --- | --- | --- |
 | Rename, `sql.js` build stubs, licence text | 1 to 2 | Versions, hashing, vectors, triggers | 3 to 4 |
 | Files, queue and durability | 4 to 6 | Pulling and conflicts, including several tables and composite keys | 3 to 4 |
 | Placement, registry, ownership | 2 to 3 | `resolve`, kept copies, their migration and pruning | 2 to 3 |
 | API, readiness, query guard, plain migrations | 3 to 4 | Migrations over versions | 2 to 3 |
 | Events and tests across the set | 1 to 2 | File-change detection, schema skipping, batching, export | 2 to 3 |
-| | | Device testing | 1 to 2 |
+| Readers share the owner's in-memory copy, change event for local changes | 2 to 3 | Device testing | 1 to 2 |
+| | | Change event after a pull | 1 |
+| | | Timer that checks other device files and pulls | 1 to 2 |
+| | | Restore command and its picker | 2 to 3 |
 
-Several parent tables and composite keys are inside F2's range. The pull prototype grew by 30 lines for them ([[reliquary-16-spike-and-prototype-findings#16.6 Several parent tables and composite keys|16.6]]). I estimate 2 to 3 days of the production work.
+Core is 13 to 20 days, Device copies 17 to 25 and Release hardening 5 to 8. The shared in-memory copy and the change event are my estimates, not measured.
+
+Several parent tables and composite keys are inside the Device copies range. The pull prototype grew by 30 lines for them ([[14 Spike and Prototype Findings#Several parent tables and composite keys|findings]]). I estimate 2 to 3 days of the production work.
+
+## 1.1.0 Management suite
+
+Needs 1.0.0. The user's tools for the databases Reliquary holds: a settings tab, commands, a view of the databases, running operations over them, an export command, conflict resolution, retention and other database options, opening SQLite files in the vault that the user points it to, and guidance for Reliquary databases.
+
+The estimate assumes the suite opens outside files with the same viewer it uses for Reliquary databases. Writing to them, or guidance beyond warnings, could add days.
+
+A file's modified time alone doesn't prove another device pulled a retiring device's file. For that, the suite would have to show what each device file holds from each of the other devices.
+
+**Catalog of listed views.** An owner marks each view it creates through `open()` as listed or unlisted, and a call lists the listed views of a database. The catalog is for discovery. It is not access control: any plugin or tool can already read every table and view in any Reliquary database, and unlisted means only that the view is not advertised. The documentation says so in those words. The flags are stored in the database, so they travel with its device copies and an export. The suite's database viewer is the catalog's first user, and it still lets the user open anything.
+
+## 1.2.0 Encryption
+
+Needs 1.0.0. Whole-file encryption of database files, so outside tools work through the API or an export. It ships only if key management has a design that cannot lose data. It has no estimate until it does. See [[#Encryption (may not ship)]].
 
 ## Calendar
 
 Divide by how many focused days a week go to Reliquary.
 
-| Milestone | Days | 2 a week | 3 a week | 5 a week |
+| Release | Days | 2 a week | 3 a week | 5 a week |
 | --- | --- | --- | --- | --- |
-| First release (0.1) | 29 to 44 | 15 to 22 weeks | 10 to 15 weeks | 6 to 9 weeks |
-| 1.0 | 52 to 82 | 26 to 41 weeks | 18 to 28 weeks | 11 to 17 weeks |
+| 1.0.0 | 35 to 53 | 18 to 27 weeks | 12 to 18 weeks | 7 to 11 weeks |
+| 1.1.0 | 47 to 73 | 24 to 37 weeks | 16 to 25 weeks | 10 to 15 weeks |
 
 ## What moves the dates
 
-- Untested items in [[reliquary-18-open-items|section 18]] could each add 2 to 5 days if they go badly: file-change detection by size and modification time, half-written synced files, phone pull time and memory, and phone write time at full-copy sizes. If size and modification time are unreliable, F2 needs another way to notice changes.
-- F5's range assumes the suite opens outside files with the same viewer it uses for Reliquary databases. Writing to them, or guidance beyond warnings, could add days.
-- Encryption (F9) is not in these figures, and has no estimate until its key management has a design.
+- Untested items in [[Appendix - 01 Open Items]] could each add 2 to 5 days if they go badly: file-change detection by size and modification time, half-written synced files, phone pull time and memory, and phone write time at full-copy sizes. If size and modification time are unreliable, Device copies needs another way to notice changes.
+- A pull on the timer can run while the user is using the app, and phone pull time and memory are untested.
+- The catalog of listed views is not in the 1.1.0 range. I expect it to add 1 to 2 days.
+- Encryption is not in these figures, and has no estimate until its key management has a design.
 - Android, Windows and Linux are not available for testing. Problems there appear only after release.
 - The work of consuming plugins, the Tab Candy blocks and the Archivist companion plugin are not in these figures.
 - Each set's own spec takes time before its development starts, and is not counted.
 
-## Encryption (may not ship)
+## Encryption
 
 **Purpose.** To control what outside tools can do with database files. With encrypted files, a tool outside Reliquary works through the API or through an export, which is decrypted. The user holds the key and gets their data in the clear whenever they ask. It does not limit plugins, which run in the same process.
 
-**Needs from earlier sections.** `detectFormat` ([[reliquary-10-storage-and-durability#10.1 Files|10.1]]) and the rule that an unknown Reliquary header is left alone ([[reliquary-10-storage-and-durability#10.3 Unusable files|10.3]]). Both are in the first release. The transform itself would be added to the file adapter.
+**Needs from earlier documents.** `detectFormat` and the rule that an unknown Reliquary header is left alone, both in [[08 Storage and Durability]]. Both are in 1.0.0. The transform itself would be added to the file adapter.
 
 **What a design must answer**
 

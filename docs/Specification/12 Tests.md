@@ -20,7 +20,8 @@ context:
   - "[[13 Documentation]]"
   - "[[14 Spike and Prototype Findings]]"
   - "[[15 Feature Map]]"
-  - "[[Appendix - Open Items]]"
+  - "[[Appendix - 01 Open Items]]"
+  - "[[Appendix - 03 Glossary]]"
 tags:
   - reliquary-spec
 ---
@@ -32,8 +33,9 @@ Tests follow the LVNACY Testing Philosophy. The cases below are the load-bearing
 | --- | --- |
 | Pulling and versions, migrations | Silent and wrong, or destructive: a wrong version shown, a record lost or brought back |
 | Reading and writing | Destructive and fatal to the host: lost writes, a write that never finishes, a write after quit |
-| Ownership and access | Destructive: another plugin changing a database |
-| Platform | Outside our control: adapter behavior, local storage, file times and Web Crypto differ by platform |
+| Ownership and access | Destructive: another plugin changing a database, or a reader blocking its writer |
+| Change notice and timer | Silent and wrong: a reader shows stale data and nothing says so |
+| Platform | Outside our control: `app.plugins.plugins` access, adapter behavior, local storage, file times and Web Crypto differ by platform |
 
 - One case per logical branch. Time is driven by an injected clock and fake timers, with no real waits.
 - Model and controller tests are co-located. A test that connects two devices, or the queue to the adapter, goes in `test/`.
@@ -64,17 +66,32 @@ Tests follow the LVNACY Testing Philosophy. The cases below are the load-bearing
 - A blob in a key, a key column of another type, and a rule that lists a table twice are rejected
 - Foreign keys are found off at `open()`, and a statement cannot turn them on
 - A kept copy is stored by `resolve`, removed after the retention, and not taken in by a pull once it is older than the retention
-- A device on an older schema, and one on a newer schema
-- A device with no file of its own
-- A new database started from another device's file
+- Restore a kept copy: it is shown on every device, replaces conflicting versions, keeps the replaced version, restores a deletion, and works on a database another consumer owns
+- A file with an older consumer schema is migrated in memory and not written, and a file with a newer consumer schema is skipped and reported by `sources()` as `newer-schema`
+- A file with an older Reliquary schema version in `reliquary_meta` is migrated in memory and not written
+- A file with a newer Reliquary schema version is skipped, reported by `sources()` and `source-skipped` as `newer-reliquary`, and not saved over
+- A file that is newer in both its consumer schema and its Reliquary schema is reported as `newer-reliquary`
+- A new database started from another device's file, with its own file created by the first pull that changes data
 - A failed file in a pull rolls back and does not stop later files
 
 **Ownership and access**
 
 - `open()` rejects another owner's database, with a notice
 - A read handle cannot write, and its pull saves nothing
+- A read handle's query runs with `query_only` set for that statement only. It is cleared after the query succeeds and after it fails
+- A consumer's `transaction` is unaffected by a reader's query, including a query that fails and one that runs between two of the consumer's transactions
+- On the same device, a read handle sees a consumer's committed change before the file is saved
 - `databases()` lists registered databases, and after the registry is deleted, lists each as its owner reopens it
 - A file whose recorded owner differs is not pulled and not saved over
+
+**Change notice and timer**
+
+- A change event reaches a read handle's listeners after a local `transaction`, `resolve` or restore, and after a pull that changes data. A pull that changes nothing sends none
+- `revision` rises with each pull that changes data and does not rise for a local `transaction`
+- The timer pulls when another device file's size or modification time has changed, and does nothing when none has
+- The timer also checks once when the app returns to the foreground
+- The timer runs only while a handle is open on the database, and stops when the last one closes
+- A pull on the timer runs through the database's queue, after any write already waiting
 
 **Reading and writing**
 

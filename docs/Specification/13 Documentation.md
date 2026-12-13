@@ -20,7 +20,8 @@ context:
   - "[[12 Tests]]"
   - "[[14 Spike and Prototype Findings]]"
   - "[[15 Feature Map]]"
-  - "[[Appendix - Open Items]]"
+  - "[[Appendix - 01 Open Items]]"
+  - "[[Appendix - 03 Glossary]]"
 tags:
   - reliquary-spec
 ---
@@ -35,7 +36,7 @@ The README and plugin docs state the following. Items marked (untested) rest on 
 - Update plugins on every device. A device that sees a newer database schema skips that file until its plugins are updated (untested).
 - Sync is not instant. A device sees another's work only after the sync tool delivers its file, and a device file is only as current as its last save.
 - Every file holds everything, so storage and sync traffic grow with the number of devices. In a container test, five devices of 35,040 child rows each came to about 139 MB.
-- Deletions travel. Pruning or clearing data on one device removes it everywhere. Retention and other settings are vault-wide.
+- Deletions travel. Pruning or clearing data on one device removes it everywhere.
 - Do not delete a device's file until another device has opened the vault and saved.
 - Moving, renaming or copying a vault gives that device a new id and so a new database file. Nothing is lost: the old file stays, and its data is in every copy. Old files accumulate. A plugin's device-local records, such as a journal, are lost with the old id. Two devices share an id only if their local storage is copied, for example by cloning a machine's whole app data (untested).
 - Git and other backups: `.reliquary/` and the database folders hold binary files that are rewritten whole, so committing them often adds about the file size each time. Exclude them or accept the growth. Restoring an older commit brings back an old copy of a device file. Other devices' copies fill the gap, and a pull flags a conflict rather than losing data, as in the prototype.
